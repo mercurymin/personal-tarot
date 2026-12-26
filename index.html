@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Tarot｜我的塔羅占卜室</title>
+<style>
+:root {
+  --bg:#101713;
+  --panel:#19231e;
+  --green:#b5c9a8;
+  --gold:#d8bd82;
+  --text:#f3f0e8;
+  --muted:#a8b0a5;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Georgia,"Noto Serif TC",serif;
+}
+header{
+  padding:22px 7%;display:flex;justify-content:space-between;
+  align-items:center;border-bottom:1px solid #344238;
+}
+.logo{font-size:22px;letter-spacing:2px;color:var(--green)}
+nav{color:var(--muted);font-size:13px}
+main{max-width:1050px;margin:55px auto;padding:0 22px}
+.hero{text-align:center;margin-bottom:38px}
+.hero small{color:var(--gold);letter-spacing:4px}
+h1{font-size:38px;font-weight:400;letter-spacing:4px;margin:16px 0}
+.hero p{color:var(--muted);line-height:1.8}
+.panel{
+  background:var(--panel);border:1px solid #344238;
+  border-radius:14px;padding:28px;margin:20px 0;
+}
+label{display:block;color:var(--green);margin-bottom:12px}
+textarea,select{
+  width:100%;background:#101713;color:var(--text);
+  border:1px solid #526052;border-radius:8px;
+  padding:14px;font:inherit;
+}
+textarea{min-height:95px;resize:vertical}
+button{
+  border:1px solid var(--gold);background:transparent;
+  color:var(--gold);padding:12px 23px;border-radius:7px;
+  font:inherit;cursor:pointer;margin:8px 6px 0 0;
+}
+button.primary{background:var(--gold);color:#182019}
+button:disabled{opacity:.4;cursor:not-allowed}
+.center{text-align:center}
+#cards{
+  display:flex;justify-content:center;align-items:center;
+  flex-wrap:wrap;gap:12px;margin:28px 0;
+}
+.card{
+  width:105px;height:165px;border:1px solid var(--gold);
+  border-radius:9px;background:linear-gradient(145deg,#26382d,#101713);
+  display:flex;flex-direction:column;justify-content:center;
+  align-items:center;cursor:pointer;transition:.2s;
+  color:var(--gold);padding:8px;text-align:center;
+}
+.card:hover{transform:translateY(-8px)}
+.card.selected{outline:3px solid var(--green);transform:translateY(-8px)}
+.card .symbol{font-size:30px;margin-bottom:12px}
+.card .name{font-size:13px;line-height:1.5}
+.card.back{font-size:32px}
+.result{
+  border-top:1px solid #405044;padding:18px 0;
+  display:flex;gap:18px;align-items:center;
+}
+.result strong{color:var(--gold)}
+.hidden{display:none}
+.note{font-size:13px;color:var(--muted);line-height:1.7}
+footer{text-align:center;padding:40px;color:var(--muted);font-size:12px}
+@media(max-width:600px){
+  h1{font-size:28px}
+  .panel{padding:18px}
+  .card{width:82px;height:135px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">✧ PERSONAL TAROT</div>
+  <nav>MY PRIVATE READING SPACE</nav>
+</header>
+
+<main>
+  <section class="hero">
+    <small>THE JOURNEY WITHIN</small>
+    <h1>我的塔羅占卜室</h1>
+    <p>靜下心，整理思緒，讓每一次抽牌成為理解自己的起點。</p>
+  </section>
+
+  <section class="panel">
+    <label for="question">01｜寫下你想詢問的問題</label>
+    <textarea id="question" placeholder="例如：目前這份工作，是否值得我繼續投入？"></textarea>
+    <br><br>
+    <label for="spread">02｜選擇占卜牌陣</label>
+    <select id="spread">
+      <option value="1">單張牌｜核心訊息</option>
+      <option value="3" selected>三張牌｜過去・現在・未來</option>
+      <option value="5">五張牌｜深入分析</option>
+      <option value="7">七張牌｜完整探索</option>
+      <option value="10">凱爾特十字｜十張牌</option>
+    </select>
+    <div class="center" style="margin-top:22px">
+      <button class="primary" id="shuffleBtn">✧ 洗牌</button>
+    </div>
+  </section>
+
+  <section class="panel hidden" id="drawPanel">
+    <div class="center">
+      <label>03｜選擇你的塔羅牌</label>
+      <p class="note" id="drawHint">請從牌堆中選擇指定張數。</p>
+    </div>
+    <div id="cards"></div>
+    <div class="center">
+      <button id="resetBtn">重新洗牌</button>
+      <button class="primary" id="revealBtn" disabled>翻開我的牌</button>
+    </div>
+  </section>
+
+  <section class="panel hidden" id="resultPanel">
+    <div class="center">
+      <label>04｜本次抽牌結果</label>
+      <h2>你的塔羅牌</h2>
+    </div>
+    <div id="results"></div>
+    <p class="note">
+      本階段先呈現抽牌結果。下一階段將串接問題導向的 AI 解牌，
+      不會以通用牌義直接代替個別問題分析。
+    </p>
+    <div class="center">
+      <button class="primary" onclick="location.reload()">開始新的占卜</button>
+    </div>
+  </section>
+</main>
+
+<footer>PERSONAL TAROT · A PRIVATE SPACE FOR REFLECTION</footer>
+
+<script>
+const majors = [
+"愚者","魔術師","女祭司","皇后","皇帝","教皇",
+"戀人","戰車","力量","隱者","命運之輪","正義",
+"倒吊人","死神","節制","惡魔","高塔","星星",
+"月亮","太陽","審判","世界"
+];
+const suits = ["權杖","聖杯","寶劍","錢幣"];
+const ranks = ["王牌","二","三","四","五","六","七","八","九","十","侍者","騎士","皇后","國王"];
+const deck = [
+  ...majors.map((name,i)=>({name,group:"大阿爾克那",symbol:"✧"})),
+  ...suits.flatMap(suit=>ranks.map((rank,i)=>({
+    name:suit+"・"+rank,group:suit,symbol:["♣","♡","⚔","◇"][suits.indexOf(suit)]
+  })))
+];
+
+let shuffled=[];
+let selected=[];
+let required=3;
+
+const $=id=>document.getElementById(id);
+
+function shuffleArray(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function startShuffle(){
+  const question=$("question").value.trim();
+  if(!question){
+    alert("請先輸入你想詢問的問題。");
+    $("question").focus();
+    return;
+  }
+  required=Number($("spread").value);
+  shuffled=shuffleArray(deck).map(card=>({
+    ...card,reversed:Math.random()<0.5
+  }));
+  selected=[];
+  $("drawPanel").classList.remove("hidden");
+  $("resultPanel").classList.add("hidden");
+  $("drawHint").textContent=`請選擇 ${required} 張牌，目前已選 0 張。`;
+  $("revealBtn").disabled=true;
+  renderCards();
+  $("drawPanel").scrollIntoView({behavior:"smooth"});
+}
+
+function renderCards(){
+  const area=$("cards");
+  area.innerHTML="";
+  shuffled.forEach((card,index)=>{
+    const div=document.createElement("button");
+    div.className="card back"+(selected.includes(index)?" selected":"");
+    div.type="button";
+    div.textContent=selected.includes(index)?"✧":"✦";
+    div.setAttribute("aria-label","選擇第"+(index+1)+"張牌");
+    div.onclick=()=>chooseCard(index);
+    area.appendChild(div);
+  });
+}
+
+function chooseCard(index){
+  if(selected.includes(index))return;
+  if(selected.length>=required)return;
+  selected.push(index);
+  $("drawHint").textContent=`請選擇 ${required} 張牌，目前已選 ${selected.length} 張。`;
+  $("revealBtn").disabled=selected.length!==required;
+  renderCards();
+}
+
+function revealCards(){
+  const results=$("results");
+  results.innerHTML="";
+  selected.forEach((index,i)=>{
+    const card=shuffled[index];
+    const div=document.createElement("div");
+    div.className="result";
+    const title=document.createElement("strong");
+    title.textContent=`第 ${i+1} 張｜${card.name}`;
+    const detail=document.createElement("span");
+    detail.textContent=card.reversed?"逆位":"正位";
+    div.append(title,detail);
+    results.appendChild(div);
+  });
+  $("resultPanel").classList.remove("hidden");
+  $("resultPanel").scrollIntoView({behavior:"smooth"});
+}
+
+$("shuffleBtn").addEventListener("click",startShuffle);
+$("resetBtn").addEventListener("click",startShuffle);
+$("revealBtn").addEventListener("click",revealCards);
+</script>
+</body>
+</html>
