@@ -35,13 +35,13 @@
   <p class="note">抽牌可先在未登入狀態下體驗；登入後才能將紀錄保存至個人帳戶。</p>
 </section>
 <section class="panel hidden" id="drawPanel"><div class="center"><label>03｜選擇你的塔羅牌</label><p class="note" id="drawHint"></p></div><div id="cards"></div><div class="center"><button id="resetBtn">重新洗牌</button><button class="primary" id="revealBtn" disabled>翻開我的牌</button></div></section>
-<section class="panel hidden" id="resultPanel"><div class="center"><label>04｜本次抽牌結果</label><h2>你的塔羅牌</h2></div><div id="results"></div><div class="center"><button class="primary" id="saveDrawBtn">保存本次抽牌</button><button id="copyPromptBtn">複製 ChatGPT 深度解牌指令</button></div><p id="saveStatus" class="note"></p>
+<section class="panel hidden" id="resultPanel"><div class="center"><label>04｜本次抽牌結果</label><h2>你的塔羅牌</h2></div><div id="results"></div><div class="center"><button class="primary" id="saveDrawBtn">保存本次抽牌</button><button id="copyPromptBtn">複製 ChatGPT 深度解牌指令</button><button class="primary" id="openChatGPTBtn">↗ 前往 ChatGPT 解牌</button></div><p id="saveStatus" class="note"></p>
   <div id="readingEditor" class="hidden">
     <div class="handoff-guide">
       <strong>解牌流程｜請依序完成</strong>
       <ol>
-        <li>按上方「複製 ChatGPT 深度解牌指令」。</li>
-        <li>開啟 ChatGPT，貼上指令並送出，等待 AI 完整解讀。</li>
+        <li>按「複製 ChatGPT 深度解牌指令」，或直接按「前往 ChatGPT 解牌」。</li>
+        <li>在 ChatGPT 貼上已複製的指令並送出，等待 AI 完整解讀。</li>
         <li>複製 ChatGPT <b>真正產生的解牌文章</b>，貼到下方欄位。</li>
         <li>確認內容是解讀文章，而不是解牌指令，再按「保存 AI 解牌」。</li>
       </ol>
@@ -83,6 +83,13 @@ function revealCards(){currentDraws=buildDraws();currentSessionId=null;renderRes
 async function saveDraw(){if(!currentUser){setMsg('saveStatus','請先登入，才能保存抽牌紀錄。',true);$('authPanel').scrollIntoView({behavior:'smooth'});return}if(!currentDraws.length)return;const btn=$('saveDrawBtn');btn.disabled=true;setMsg('saveStatus','正在保存抽牌紀錄…');try{const {data:session,error:e1}=await supabase.from('tarot_sessions').insert({user_id:currentUser.id,question:currentQuestion(),topic:$('topic').value,spread_type:`${required}_card`,spread_count:required,ai_mode:'chatgpt',status:'drawn'}).select('id').single();if(e1)throw e1;const rows=currentDraws.map(d=>({...d,session_id:session.id,user_id:currentUser.id}));const {error:e2}=await supabase.from('tarot_draws').insert(rows);if(e2){await supabase.from('tarot_sessions').delete().eq('id',session.id);throw e2}currentSessionId=session.id;setMsg('saveStatus','抽牌紀錄已成功保存至你的 Supabase 帳戶。');$('readingEditor').classList.remove('hidden');$('saveDrawBtn').textContent='已保存抽牌';$('saveDrawBtn').disabled=true;await loadHistory()}catch(err){console.error(err);setMsg('saveStatus',`保存失敗：${err.message||err}. 請確認登入狀態及 Supabase RLS 政策。`,true);btn.disabled=false}}
 function makePrompt(question,topic,spread,draws){return `請你擔任具備完整偉特塔羅知識與諮詢分析能力的塔羅解讀者。請針對我提出的實際問題進行具體、深入、前後一致的解讀，不要只列出通用牌義，也不要把不同牌的解說寫成相似模板。\n\n【我的問題】\n${question}\n\n【問題主題】\n${topicNames[topic]||topic}\n【牌陣】${spread} 張牌\n【抽牌結果】\n${draws.map(d=>`${d.draw_order}. 位置：${d.position_name}；牌：${d.card_name}；方向：${d.orientation==='reversed'?'逆位':'正位'}`).join('\n')}\n\n【解讀要求】\n1. 先辨識問題真正要處理的核心，不要擅自改寫問題。\n2. 每張牌都要依照「牌本身的獨特象徵＋正逆位＋所在牌位＋本題情境」解讀，說明為何這張牌在這個位置對這個問題有意義。\n3. 不同牌必須有具體且可辨識的差異，不可反覆套用「轉變、放下、重新開始」等空泛句。\n4. 分析牌與牌之間的呼應、矛盾、因果、推進或修正關係，並回扣原始問題。\n5. 依問題類型分析：工作需談職務、環境、能力、選擇與風險；感情需談互動、需求、立場與溝通；金錢需談資源、決策與風險；人生方向需談價值觀、內在需求與選擇。\n6. 給出明確但不武斷的整體判斷，分辨牌面支持的訊息與不確定之處。\n7. 提供 3 項具體、可執行的建議，以及一段直接回答原問題的結論。\n8. 不把塔羅當成確定預言或專業醫療、法律、投資建議；避免恐嚇式語言。\n\n【輸出結構】\n一、問題核心\n二、逐張牌深入解讀（每張分開說明）\n三、牌與牌之間的關係\n四、整個牌陣的主軸與發展脈絡\n五、直接回答我的問題\n六、具體行動建議\n七、需要留意的不確定因素\n\n請用繁體中文，內容具體、深入，所有判斷都要能回扣我的問題及這次實際抽出的牌。`}
 async function copyPrompt(){const q=currentHistorySession?.question||currentQuestion();const topic=currentHistorySession?.topic||$('topic').value;const count=currentHistorySession?.spread_count||required;const draws=currentDraws;if(!q||!draws.length){setMsg('saveStatus','目前沒有可整理的抽牌資料。',true);return}const prompt=makePrompt(q,topic,count,draws);try{await navigator.clipboard.writeText(prompt);setMsg('saveStatus','解牌指令已複製。下一步請開啟 ChatGPT 貼上並送出；等 AI 回覆完成後，複製「解牌文章」貼回本頁下方。此時尚未產生解牌。')}catch(e){const ta=document.createElement('textarea');ta.value=prompt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();setMsg('saveStatus','解牌指令已複製。請到 ChatGPT 貼上並送出，取得真正的解牌文章後再貼回本頁。此時尚未產生解牌。')}}
+function openChatGPT(){
+  // Open synchronously within the click event so the browser does not block the new tab.
+  const chatWindow=window.open('https://chatgpt.com/','_blank','noopener');
+  copyPrompt().then(()=>{
+    if(!chatWindow){setMsg('saveStatus','瀏覽器可能封鎖了新分頁。請允許此網站開啟彈出視窗，或手動前往 https://chatgpt.com/；解牌指令已嘗試複製。',true);}
+  }).catch(err=>console.error('Copy prompt error:',err));
+}
 function looksLikePrompt(text){const t=text.toLowerCase();return t.includes('【輸出結構】')||t.includes('【解讀要求】')||t.includes('請你擔任具備')||t.includes('請用繁體中文，內容具體、深入')||t.includes('請依照「牌本身的獨特象徵');}
 async function saveReading(){
   if(!currentUser||!currentSessionId){setMsg('readingStatus','請先登入並保存本次抽牌紀錄，再保存解牌。',true);return}
@@ -109,7 +116,7 @@ async function signIn(){const email=$('email').value.trim(),password=$('password
 async function signUp(){const email=$('email').value.trim(),password=$('password').value,btn=$('signUpBtn');if(!email||password.length<8){setMsg('authMessage','請輸入有效 Email，密碼至少 8 個字元。',true);return}btn.disabled=true;setMsg('authMessage','正在建立帳號，請稍候…');try{const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:location.href}});if(error)throw error;setMsg('authMessage',data.session?'帳號建立成功，已登入。':'註冊資料已送出！請到信箱點擊驗證連結，再返回網站登入。')}catch(err){console.error('Sign-up error:',err);setMsg('authMessage',`建立帳號失敗：${err.message||'連線錯誤，請稍後再試。'}`,true)}finally{btn.disabled=false}}
 async function sendMagic(){const email=$('email').value.trim(),btn=$('magicBtn');if(!email){setMsg('authMessage','請先輸入 Email。',true);return}btn.disabled=true;setMsg('authMessage','正在寄送登入連結…');try{const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});if(error)throw error;setMsg('authMessage','登入連結已寄出，請查看信箱。')}catch(err){console.error('Magic-link error:',err);setMsg('authMessage',`寄送失敗：${err.message||'連線錯誤，請稍後再試。'}`,true)}finally{btn.disabled=false}}
 async function signOut(){await supabase.auth.signOut();currentSessionId=null;currentDraws=[];$('followupPanel').classList.add('hidden');setMsg('authMessage','已登出。')}
-$('shuffleBtn').onclick=startShuffle;$('resetBtn').onclick=startShuffle;$('revealBtn').onclick=revealCards;$('saveDrawBtn').onclick=saveDraw;$('copyPromptBtn').onclick=copyPrompt;$('saveReadingBtn').onclick=saveReading;$('refreshHistoryBtn').onclick=loadHistory;$('saveFollowupBtn').onclick=saveFollowup;$('signInBtn').onclick=signIn;$('signUpBtn').onclick=signUp;$('magicBtn').onclick=sendMagic;$('signOutBtn').onclick=signOut;
+$('shuffleBtn').onclick=startShuffle;$('resetBtn').onclick=startShuffle;$('revealBtn').onclick=revealCards;$('saveDrawBtn').onclick=saveDraw;$('copyPromptBtn').onclick=copyPrompt;$('openChatGPTBtn').onclick=openChatGPT;$('saveReadingBtn').onclick=saveReading;$('refreshHistoryBtn').onclick=loadHistory;$('saveFollowupBtn').onclick=saveFollowup;$('signInBtn').onclick=signIn;$('signUpBtn').onclick=signUp;$('magicBtn').onclick=sendMagic;$('signOutBtn').onclick=signOut;
 handleAuth().catch(err=>{console.error('Auth initialization error:',err);setMsg('authMessage',`登入系統初始化失敗：${err.message||err}。請重新整理頁面，若持續發生請檢查 CDN 或網路連線。`,true)});
 }).catch(err=>{console.error('Supabase loader error:',err);const msg=document.getElementById('authMessage');if(msg){msg.textContent=`登入系統載入失敗：${err.message||err}。請確認網路可連線至 jsDelivr 或 unpkg，再重新整理頁面。`;msg.classList.add('error');}});
 </script>
