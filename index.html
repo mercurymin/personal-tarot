@@ -1,240 +1,80 @@
-
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Personal Tarot｜我的塔羅占卜室</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root {
-  --bg:#101713;
-  --panel:#19231e;
-  --green:#b5c9a8;
-  --gold:#d8bd82;
-  --text:#f3f0e8;
-  --muted:#a8b0a5;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Georgia,"Noto Serif TC",serif;
-}
-header{
-  padding:22px 7%;display:flex;justify-content:space-between;
-  align-items:center;border-bottom:1px solid #344238;
-}
-.logo{font-size:22px;letter-spacing:2px;color:var(--green)}
-nav{color:var(--muted);font-size:13px}
-main{max-width:1050px;margin:55px auto;padding:0 22px}
-.hero{text-align:center;margin-bottom:38px}
-.hero small{color:var(--gold);letter-spacing:4px}
-h1{font-size:38px;font-weight:400;letter-spacing:4px;margin:16px 0}
-.hero p{color:var(--muted);line-height:1.8}
-.panel{
-  background:var(--panel);border:1px solid #344238;
-  border-radius:14px;padding:28px;margin:20px 0;
-}
-label{display:block;color:var(--green);margin-bottom:12px}
-textarea,select{
-  width:100%;background:#101713;color:var(--text);
-  border:1px solid #526052;border-radius:8px;
-  padding:14px;font:inherit;
-}
-textarea{min-height:95px;resize:vertical}
-button{
-  border:1px solid var(--gold);background:transparent;
-  color:var(--gold);padding:12px 23px;border-radius:7px;
-  font:inherit;cursor:pointer;margin:8px 6px 0 0;
-}
-button.primary{background:var(--gold);color:#182019}
-button:disabled{opacity:.4;cursor:not-allowed}
-.center{text-align:center}
-#cards{
-  display:flex;justify-content:center;align-items:center;
-  flex-wrap:wrap;gap:12px;margin:28px 0;
-}
-.card{
-  width:105px;height:165px;border:1px solid var(--gold);
-  border-radius:9px;background:linear-gradient(145deg,#26382d,#101713);
-  display:flex;flex-direction:column;justify-content:center;
-  align-items:center;cursor:pointer;transition:.2s;
-  color:var(--gold);padding:8px;text-align:center;
-}
-.card:hover{transform:translateY(-8px)}
-.card.selected{outline:3px solid var(--green);transform:translateY(-8px)}
-.card .symbol{font-size:30px;margin-bottom:12px}
-.card .name{font-size:13px;line-height:1.5}
-.card.back{font-size:32px}
-.result{
-  border-top:1px solid #405044;padding:18px 0;
-  display:flex;gap:18px;align-items:center;
-}
-.result strong{color:var(--gold)}
-.hidden{display:none}
-.note{font-size:13px;color:var(--muted);line-height:1.7}
-footer{text-align:center;padding:40px;color:var(--muted);font-size:12px}
-@media(max-width:600px){
-  h1{font-size:28px}
-  .panel{padding:18px}
-  .card{width:82px;height:135px}
-}
+:root{--bg:#101713;--panel:#19231e;--green:#b5c9a8;--gold:#d8bd82;--text:#f3f0e8;--muted:#a8b0a5;--line:#344238;--danger:#e3a09a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Noto Serif TC",serif}header{padding:18px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);gap:16px}.logo{font-size:21px;letter-spacing:2px;color:var(--green)}nav{color:var(--muted);font-size:13px}main{max-width:1050px;margin:45px auto;padding:0 22px}.hero{text-align:center;margin-bottom:35px}.hero small{color:var(--gold);letter-spacing:4px}h1{font-size:36px;font-weight:400;letter-spacing:4px;margin:16px 0}.hero p{color:var(--muted);line-height:1.8}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px;margin:18px 0}label{display:block;color:var(--green);margin-bottom:11px}textarea,input,select{width:100%;background:#101713;color:var(--text);border:1px solid #526052;border-radius:8px;padding:13px;font:inherit}textarea{min-height:95px;resize:vertical}button{border:1px solid var(--gold);background:transparent;color:var(--gold);padding:11px 18px;border-radius:7px;font:inherit;cursor:pointer;margin:7px 6px 0 0}button.primary{background:var(--gold);color:#182019}button:disabled{opacity:.4;cursor:not-allowed}.center{text-align:center}.hidden{display:none!important}.note{font-size:13px;color:var(--muted);line-height:1.7}.muted{color:var(--muted)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.auth-grid label{margin-top:8px}.status{font-size:13px;color:var(--green);overflow-wrap:anywhere}.error{color:var(--danger)}#cards{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;margin:26px 0}.card{width:100px;height:158px;border:1px solid var(--gold);border-radius:9px;background:linear-gradient(145deg,#26382d,#101713);display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;transition:.2s;color:var(--gold);padding:8px;text-align:center}.card:hover{transform:translateY(-5px)}.card.selected{outline:3px solid var(--green);transform:translateY(-5px)}.card.back{font-size:30px}.result{border-top:1px solid #405044;padding:15px 0;display:flex;gap:18px;align-items:center;flex-wrap:wrap}.result strong{color:var(--gold);min-width:145px}.history-item{border-top:1px solid #405044;padding:14px 0}.history-item button{margin-top:4px}.reading-text{white-space:pre-wrap;line-height:1.9;background:#111a15;padding:16px;border-radius:8px;overflow-wrap:anywhere}.small{font-size:12px}footer{text-align:center;padding:35px;color:var(--muted);font-size:12px}@media(max-width:650px){h1{font-size:28px}.panel{padding:18px}.auth-grid{grid-template-columns:1fr}.card{width:78px;height:128px}header{padding:16px 5%}}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">✧ PERSONAL TAROT</div>
-  <nav>MY PRIVATE READING SPACE</nav>
-</header>
-
+<header><div class="logo">✧ PERSONAL TAROT</div><nav id="accountNav">MY PRIVATE READING SPACE</nav></header>
 <main>
-  <section class="hero">
-    <small>THE JOURNEY WITHIN</small>
-    <h1>我的塔羅占卜室</h1>
-    <p>靜下心，整理思緒，讓每一次抽牌成為理解自己的起點。</p>
-  </section>
-
-  <section class="panel">
-    <label for="question">01｜寫下你想詢問的問題</label>
-    <textarea id="question" placeholder="例如：目前這份工作，是否值得我繼續投入？"></textarea>
-    <br><br>
-    <label for="spread">02｜選擇占卜牌陣</label>
-    <select id="spread">
-      <option value="1">單張牌｜核心訊息</option>
-      <option value="3" selected>三張牌｜過去・現在・未來</option>
-      <option value="5">五張牌｜深入分析</option>
-      <option value="7">七張牌｜完整探索</option>
-      <option value="10">凱爾特十字｜十張牌</option>
-    </select>
-    <div class="center" style="margin-top:22px">
-      <button class="primary" id="shuffleBtn">✧ 洗牌</button>
-    </div>
-  </section>
-
-  <section class="panel hidden" id="drawPanel">
-    <div class="center">
-      <label>03｜選擇你的塔羅牌</label>
-      <p class="note" id="drawHint">請從牌堆中選擇指定張數。</p>
-    </div>
-    <div id="cards"></div>
-    <div class="center">
-      <button id="resetBtn">重新洗牌</button>
-      <button class="primary" id="revealBtn" disabled>翻開我的牌</button>
-    </div>
-  </section>
-
-  <section class="panel hidden" id="resultPanel">
-    <div class="center">
-      <label>04｜本次抽牌結果</label>
-      <h2>你的塔羅牌</h2>
-    </div>
-    <div id="results"></div>
-    <p class="note">
-      本階段先呈現抽牌結果。下一階段將串接問題導向的 AI 解牌，
-      不會以通用牌義直接代替個別問題分析。
-    </p>
-    <div class="center">
-      <button class="primary" onclick="location.reload()">開始新的占卜</button>
-    </div>
-  </section>
-</main>
-
-<footer>PERSONAL TAROT · A PRIVATE SPACE FOR REFLECTION</footer>
-
+<section class="hero"><small>THE JOURNEY WITHIN</small><h1>我的塔羅占卜室</h1><p>靜下心，整理思緒，讓每一次抽牌成為理解自己的起點。</p></section>
+<section class="panel" id="authPanel">
+  <label>會員登入｜建立你的私人占卜紀錄</label>
+  <p class="note">可使用 Email＋密碼，或寄送 Magic Link 登入。第一次使用可直接註冊。</p>
+  <div class="auth-grid">
+    <div><label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+    <div><label for="password">密碼（至少 8 字元）</label><input id="password" type="password" autocomplete="current-password" placeholder="輸入密碼"></div>
+  </div>
+  <div class="row" style="margin-top:10px"><button class="primary" id="signInBtn">Email 密碼登入</button><button id="signUpBtn">建立帳號</button><button id="magicBtn">寄送 Magic Link</button></div>
+  <p id="authMessage" class="note" role="status">請先登入或建立帳號，才能保存個人占卜紀錄。</p>
+</section>
+<section class="panel hidden" id="appPanel">
+  <div class="row"><div><strong id="signedInAs"></strong><div class="note">你的占卜資料會依登入帳號分開保存。</div></div><button id="signOutBtn">登出</button></div>
+</section>
+<section class="panel" id="setupPanel">
+  <label for="question">01｜寫下你想詢問的問題</label><textarea id="question" placeholder="例如：目前這份工作，是否值得我繼續投入？"></textarea>
+  <br><br><label for="topic">問題主題</label><select id="topic"><option value="work">工作與事業</option><option value="relationship">感情與人際</option><option value="money">財務與金錢</option><option value="life">人生方向與自我探索</option><option value="other" selected>其他</option></select>
+  <br><br><label for="spread">02｜選擇占卜牌陣</label><select id="spread"><option value="1">單張牌｜核心訊息</option><option value="3" selected>三張牌｜過去・現在・未來</option><option value="5">五張牌｜深入分析</option><option value="7">七張牌｜完整探索</option><option value="10">凱爾特十字｜十張牌</option></select>
+  <div class="center" style="margin-top:20px"><button class="primary" id="shuffleBtn">✧ 洗牌</button></div>
+  <p class="note">抽牌可先在未登入狀態下體驗；登入後才能將紀錄保存至個人帳戶。</p>
+</section>
+<section class="panel hidden" id="drawPanel"><div class="center"><label>03｜選擇你的塔羅牌</label><p class="note" id="drawHint"></p></div><div id="cards"></div><div class="center"><button id="resetBtn">重新洗牌</button><button class="primary" id="revealBtn" disabled>翻開我的牌</button></div></section>
+<section class="panel hidden" id="resultPanel"><div class="center"><label>04｜本次抽牌結果</label><h2>你的塔羅牌</h2></div><div id="results"></div><div class="center"><button class="primary" id="saveDrawBtn">保存本次抽牌</button><button id="copyPromptBtn">複製 ChatGPT 深度解牌指令</button></div><p id="saveStatus" class="note"></p>
+  <div id="readingEditor" class="hidden"><label for="readingContent">05｜貼上 ChatGPT 的完整解牌內容</label><textarea id="readingContent" style="min-height:220px" placeholder="將 ChatGPT 的完整解牌回覆貼在這裡，再按保存解牌。"></textarea><div class="center"><button class="primary" id="saveReadingBtn">保存 AI 解牌</button></div><p id="readingStatus" class="note"></p></div>
+</section>
+<section class="panel hidden" id="historyPanel"><label>06｜我的歷史占卜紀錄</label><div class="center"><button id="refreshHistoryBtn">重新載入紀錄</button></div><div id="historyList" class="note">登入後載入紀錄。</div></section>
+<section class="panel hidden" id="followupPanel"><label>07｜事後驗證與反思</label><p class="note" id="followupFor"></p><label for="actualDevelopment">事情後來的實際發展</label><textarea id="actualDevelopment"></textarea><label for="verificationResult">這次占卜與實際情況的符合程度</label><select id="verificationResult"><option value="尚未判定">尚未判定</option><option value="高度符合">高度符合</option><option value="部分符合">部分符合</option><option value="不符合">不符合</option><option value="仍在發展中">仍在發展中</option></select><label for="personalReflection">我的心得與反思</label><textarea id="personalReflection"></textarea><button class="primary" id="saveFollowupBtn">保存驗證紀錄</button><p id="followupStatus" class="note"></p></section>
+</main><footer>PERSONAL TAROT · A PRIVATE SPACE FOR REFLECTION</footer>
 <script>
-const majors = [
-"愚者","魔術師","女祭司","皇后","皇帝","教皇",
-"戀人","戰車","力量","隱者","命運之輪","正義",
-"倒吊人","死神","節制","惡魔","高塔","星星",
-"月亮","太陽","審判","世界"
-];
-const suits = ["權杖","聖杯","寶劍","錢幣"];
-const ranks = ["王牌","二","三","四","五","六","七","八","九","十","侍者","騎士","皇后","國王"];
-const deck = [
-  ...majors.map((name,i)=>({name,group:"大阿爾克那",symbol:"✧"})),
-  ...suits.flatMap(suit=>ranks.map((rank,i)=>({
-    name:suit+"・"+rank,group:suit,symbol:["♣","♡","⚔","◇"][suits.indexOf(suit)]
-  })))
-];
-
-let shuffled=[];
-let selected=[];
-let required=3;
-
-const $=id=>document.getElementById(id);
-
-function shuffleArray(arr){
-  const a=[...arr];
-  for(let i=a.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1));
-    [a[i],a[j]]=[a[j],a[i]];
-  }
-  return a;
-}
-
-function startShuffle(){
-  const question=$("question").value.trim();
-  if(!question){
-    alert("請先輸入你想詢問的問題。");
-    $("question").focus();
-    return;
-  }
-  required=Number($("spread").value);
-  shuffled=shuffleArray(deck).map(card=>({
-    ...card,reversed:Math.random()<0.5
-  }));
-  selected=[];
-  $("drawPanel").classList.remove("hidden");
-  $("resultPanel").classList.add("hidden");
-  $("drawHint").textContent=`請選擇 ${required} 張牌，目前已選 0 張。`;
-  $("revealBtn").disabled=true;
-  renderCards();
-  $("drawPanel").scrollIntoView({behavior:"smooth"});
-}
-
-function renderCards(){
-  const area=$("cards");
-  area.innerHTML="";
-  shuffled.forEach((card,index)=>{
-    const div=document.createElement("button");
-    div.className="card back"+(selected.includes(index)?" selected":"");
-    div.type="button";
-    div.textContent=selected.includes(index)?"✧":"✦";
-    div.setAttribute("aria-label","選擇第"+(index+1)+"張牌");
-    div.onclick=()=>chooseCard(index);
-    area.appendChild(div);
-  });
-}
-
-function chooseCard(index){
-  if(selected.includes(index))return;
-  if(selected.length>=required)return;
-  selected.push(index);
-  $("drawHint").textContent=`請選擇 ${required} 張牌，目前已選 ${selected.length} 張。`;
-  $("revealBtn").disabled=selected.length!==required;
-  renderCards();
-}
-
-function revealCards(){
-  const results=$("results");
-  results.innerHTML="";
-  selected.forEach((index,i)=>{
-    const card=shuffled[index];
-    const div=document.createElement("div");
-    div.className="result";
-    const title=document.createElement("strong");
-    title.textContent=`第 ${i+1} 張｜${card.name}`;
-    const detail=document.createElement("span");
-    detail.textContent=card.reversed?"逆位":"正位";
-    div.append(title,detail);
-    results.appendChild(div);
-  });
-  $("resultPanel").classList.remove("hidden");
-  $("resultPanel").scrollIntoView({behavior:"smooth"});
-}
-
-$("shuffleBtn").addEventListener("click",startShuffle);
-$("resetBtn").addEventListener("click",startShuffle);
-$("revealBtn").addEventListener("click",revealCards);
+// Supabase browser settings: Publishable key is designed for browser use when RLS is correctly configured.
+const SUPABASE_URL = 'https://fesciemhwsmskgdcknal.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_rvQLk7tf7xkAxBf94TBS6g_kGQvA4om';
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const majors=["愚者","魔術師","女祭司","皇后","皇帝","教皇","戀人","戰車","力量","隱者","命運之輪","正義","倒吊人","死神","節制","惡魔","高塔","星星","月亮","太陽","審判","世界"];
+const suits=["權杖","聖杯","寶劍","錢幣"],ranks=["王牌","二","三","四","五","六","七","八","九","十","侍者","騎士","皇后","國王"];
+const deck=[...majors.map((name,i)=>({code:`MA${String(i+1).padStart(2,'0')}`,name,group:"大阿爾克那",symbol:"✧"})),...suits.flatMap((suit,si)=>ranks.map((rank,i)=>({code:`${['W','C','S','P'][si]}${String(i+1).padStart(2,'0')}`,name:suit+"・"+rank,group:suit,symbol:["♣","♡","⚔","◇"][si]})))];
+const positions={1:["核心訊息"],3:["過去","現在","未來"],5:["現況","阻礙","潛在影響","建議方向","可能發展"],7:["目前狀態","內在因素","外在因素","主要阻礙","可運用資源","建議行動","可能發展"],10:["現況","挑戰","根基","過去影響","近期發展","未來走向","你的立場","外在環境","希望與恐懼","最終可能結果"]};
+const topicNames={work:"工作與事業",relationship:"感情與人際",money:"財務與金錢",life:"人生方向與自我探索",other:"其他"};
+const $=id=>document.getElementById(id);let shuffled=[],selected=[],required=3,currentUser=null,currentSessionId=null,currentDraws=[],currentHistorySession=null;
+function setMsg(id,msg,isError=false){$(id).textContent=msg;$(id).classList.toggle('error',isError)}
+function shuffleArray(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function currentQuestion(){return $('question').value.trim()}
+function startShuffle(){if(!currentQuestion()){alert('請先輸入你想詢問的問題。');$('question').focus();return}required=Number($('spread').value);shuffled=shuffleArray(deck).map(c=>({...c,reversed:Math.random()<.5}));selected=[];$('drawPanel').classList.remove('hidden');$('resultPanel').classList.add('hidden');$('drawHint').textContent=`請選擇 ${required} 張牌，目前已選 0 張。`; $('revealBtn').disabled=true;renderCards();$('drawPanel').scrollIntoView({behavior:'smooth'})}
+function renderCards(){const area=$('cards');area.innerHTML='';shuffled.forEach((card,index)=>{const b=document.createElement('button');b.className='card back'+(selected.includes(index)?' selected':'');b.type='button';b.textContent=selected.includes(index)?'✧':'✦';b.setAttribute('aria-label',`選擇第${index+1}張牌`);b.onclick=()=>chooseCard(index);area.appendChild(b)})}
+function chooseCard(i){if(selected.includes(i)||selected.length>=required)return;selected.push(i);$('drawHint').textContent=`請選擇 ${required} 張牌，目前已選 ${selected.length} 張。`; $('revealBtn').disabled=selected.length!==required;renderCards()}
+function buildDraws(){return selected.map((idx,i)=>({draw_order:i+1,card_code:shuffled[idx].code,card_name:shuffled[idx].name,orientation:shuffled[idx].reversed?'reversed':'upright',position_key:`position_${i+1}`,position_name:positions[required][i]}))}
+function renderResults(draws){$('results').innerHTML='';draws.forEach(d=>{const row=document.createElement('div');row.className='result';const strong=document.createElement('strong');strong.textContent=`第 ${d.draw_order} 張｜${d.position_name}`;const span=document.createElement('span');span.textContent=`${d.card_name}｜${d.orientation==='reversed'?'逆位':'正位'}`;row.append(strong,span);$('results').appendChild(row)})}
+function revealCards(){currentDraws=buildDraws();currentSessionId=null;renderResults(currentDraws);$('resultPanel').classList.remove('hidden');$('saveStatus').textContent=currentUser?'尚未保存。按「保存本次抽牌」寫入你的帳戶。':'目前尚未登入；登入後可保存本次抽牌。';$('saveDrawBtn').disabled=!currentUser;$('readingEditor').classList.add('hidden');$('resultPanel').scrollIntoView({behavior:'smooth'})}
+async function saveDraw(){if(!currentUser){setMsg('saveStatus','請先登入，才能保存抽牌紀錄。',true);$('authPanel').scrollIntoView({behavior:'smooth'});return}if(!currentDraws.length)return;const btn=$('saveDrawBtn');btn.disabled=true;setMsg('saveStatus','正在保存抽牌紀錄…');try{const {data:session,error:e1}=await supabase.from('tarot_sessions').insert({user_id:currentUser.id,question:currentQuestion(),topic:$('topic').value,spread_type:`${required}_card`,spread_count:required,ai_mode:'chatgpt_manual',status:'drawn'}).select('id').single();if(e1)throw e1;const rows=currentDraws.map(d=>({...d,session_id:session.id,user_id:currentUser.id}));const {error:e2}=await supabase.from('tarot_draws').insert(rows);if(e2){await supabase.from('tarot_sessions').delete().eq('id',session.id);throw e2}currentSessionId=session.id;setMsg('saveStatus','抽牌紀錄已成功保存至你的 Supabase 帳戶。');$('readingEditor').classList.remove('hidden');$('saveDrawBtn').textContent='已保存抽牌';$('saveDrawBtn').disabled=true;await loadHistory()}catch(err){console.error(err);setMsg('saveStatus',`保存失敗：${err.message||err}. 請確認登入狀態及 Supabase RLS 政策。`,true);btn.disabled=false}}
+function makePrompt(question,topic,spread,draws){return `請你擔任具備完整偉特塔羅知識與諮詢分析能力的塔羅解讀者。請針對我提出的實際問題進行具體、深入、前後一致的解讀，不要只列出通用牌義，也不要把不同牌的解說寫成相似模板。\n\n【我的問題】\n${question}\n\n【問題主題】\n${topicNames[topic]||topic}\n【牌陣】${spread} 張牌\n【抽牌結果】\n${draws.map(d=>`${d.draw_order}. 位置：${d.position_name}；牌：${d.card_name}；方向：${d.orientation==='reversed'?'逆位':'正位'}`).join('\n')}\n\n【解讀要求】\n1. 先辨識問題真正要處理的核心，不要擅自改寫問題。\n2. 每張牌都要依照「牌本身的獨特象徵＋正逆位＋所在牌位＋本題情境」解讀，說明為何這張牌在這個位置對這個問題有意義。\n3. 不同牌必須有具體且可辨識的差異，不可反覆套用「轉變、放下、重新開始」等空泛句。\n4. 分析牌與牌之間的呼應、矛盾、因果、推進或修正關係，並回扣原始問題。\n5. 依問題類型分析：工作需談職務、環境、能力、選擇與風險；感情需談互動、需求、立場與溝通；金錢需談資源、決策與風險；人生方向需談價值觀、內在需求與選擇。\n6. 給出明確但不武斷的整體判斷，分辨牌面支持的訊息與不確定之處。\n7. 提供 3 項具體、可執行的建議，以及一段直接回答原問題的結論。\n8. 不把塔羅當成確定預言或專業醫療、法律、投資建議；避免恐嚇式語言。\n\n【輸出結構】\n一、問題核心\n二、逐張牌深入解讀（每張分開說明）\n三、牌與牌之間的關係\n四、整個牌陣的主軸與發展脈絡\n五、直接回答我的問題\n六、具體行動建議\n七、需要留意的不確定因素\n\n請用繁體中文，內容具體、深入，所有判斷都要能回扣我的問題及這次實際抽出的牌。`}
+async function copyPrompt(){const q=currentHistorySession?.question||currentQuestion();const topic=currentHistorySession?.topic||$('topic').value;const count=currentHistorySession?.spread_count||required;const draws=currentDraws;if(!q||!draws.length){setMsg('saveStatus','目前沒有可整理的抽牌資料。',true);return}const prompt=makePrompt(q,topic,count,draws);try{await navigator.clipboard.writeText(prompt);setMsg('saveStatus','已複製完整解牌指令。請開啟 ChatGPT 貼上，取得解讀後再貼回下方保存。')}catch(e){const ta=document.createElement('textarea');ta.value=prompt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();setMsg('saveStatus','已複製解牌指令。請貼到 ChatGPT 進行解讀。')}}
+async function saveReading(){if(!currentUser||!currentSessionId){setMsg('readingStatus','請先保存抽牌紀錄，再保存解牌。',true);return}const content=$('readingContent').value.trim();if(!content){setMsg('readingStatus','請先貼上 ChatGPT 的完整解牌內容。',true);return}try{const {error}=await supabase.from('tarot_readings').insert({session_id:currentSessionId,user_id:currentUser.id,provider:'ChatGPT',model:'ChatGPT conversation',content,structured_content:{source:'manual_paste',topic:$('topic').value}});if(error)throw error;await supabase.from('tarot_sessions').update({status:'read'}).eq('id',currentSessionId);setMsg('readingStatus','AI 解牌已保存成功！');await loadHistory()}catch(err){console.error(err);setMsg('readingStatus',`保存解牌失敗：${err.message||err}`,true)}}
+async function loadHistory(){if(!currentUser)return;const list=$('historyList');list.textContent='正在載入…';try{const {data:sessions,error}=await supabase.from('tarot_sessions').select('id,question,topic,spread_type,spread_count,status,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);if(error)throw error;if(!sessions?.length){list.textContent='目前還沒有保存的占卜紀錄。';return}list.innerHTML='';for(const s of sessions){const box=document.createElement('div');box.className='history-item';const title=document.createElement('strong');title.textContent=s.question;const meta=document.createElement('p');meta.className='note';meta.textContent=`${topicNames[s.topic]||s.topic}｜${s.spread_count} 張｜${new Date(s.created_at).toLocaleString('zh-TW')}｜${s.status}`;const view=document.createElement('button');view.textContent='查看紀錄';view.onclick=()=>viewSession(s.id);box.append(title,meta,view);list.appendChild(box)}}catch(err){console.error(err);list.textContent=`載入失敗：${err.message||err}`}}
+async function viewSession(id){try{const {data:s,error:e1}=await supabase.from('tarot_sessions').select('*').eq('id',id).single();if(e1)throw e1;const {data:d,error:e2}=await supabase.from('tarot_draws').select('*').eq('session_id',id).order('draw_order');if(e2)throw e2;const {data:r,error:e3}=await supabase.from('tarot_readings').select('*').eq('session_id',id).order('created_at',{ascending:false}).limit(1);if(e3)throw e3;currentSessionId=id;currentHistorySession=s;currentDraws=d||[];$('question').value=s.question;$('topic').value=s.topic;$('spread').value=String(s.spread_count);renderResults(currentDraws);$('resultPanel').classList.remove('hidden');$('readingEditor').classList.remove('hidden');$('readingContent').value=r?.[0]?.content||'';$('saveStatus').textContent='已載入歷史抽牌紀錄。';$('readingStatus').textContent=r?.length?'已載入先前保存的解牌。':'這次占卜尚未保存解牌。';$('followupPanel').classList.remove('hidden');$('followupFor').textContent=`目前編輯的占卜：${s.question}`;const {data:f}=await supabase.from('tarot_followups').select('*').eq('session_id',id).order('created_at',{ascending:false}).limit(1);if(f?.[0]){$('actualDevelopment').value=f[0].actual_development||'';$('verificationResult').value=f[0].verification_result||'尚未判定';$('personalReflection').value=f[0].personal_reflection||''}else{$('actualDevelopment').value='';$('verificationResult').value='尚未判定';$('personalReflection').value=''}$('resultPanel').scrollIntoView({behavior:'smooth'})}catch(err){alert(`讀取紀錄失敗：${err.message||err}`)}}
+async function saveFollowup(){if(!currentUser||!currentSessionId){setMsg('followupStatus','請先選擇一筆已保存的占卜紀錄。',true);return}try{const payload={session_id:currentSessionId,user_id:currentUser.id,actual_development:$('actualDevelopment').value.trim(),verification_result:$('verificationResult').value,personal_reflection:$('personalReflection').value.trim(),verified_at:new Date().toISOString()};const {error}=await supabase.from('tarot_followups').insert(payload);if(error)throw error;setMsg('followupStatus','事後驗證已保存。');}catch(err){setMsg('followupStatus',`保存失敗：${err.message||err}`,true)}}
+async function handleAuth(){const {data:{session}}=await supabase.auth.getSession();await applySession(session);supabase.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>applySession(session),0)})}
+async function applySession(session){currentUser=session?.user||null;$('authPanel').classList.toggle('hidden',!!currentUser);$('appPanel').classList.toggle('hidden',!currentUser);$('historyPanel').classList.toggle('hidden',!currentUser);$('accountNav').textContent=currentUser?currentUser.email:'MY PRIVATE READING SPACE';if(currentUser){$('signedInAs').textContent=`已登入：${currentUser.email}`;$('saveDrawBtn').disabled=!currentDraws.length;await loadHistory()}else{$('signedInAs').textContent='';$('saveDrawBtn').disabled=true}}
+async function signIn(){const email=$('email').value.trim(),password=$('password').value;if(!email||!password){setMsg('authMessage','請輸入 Email 和密碼。',true);return}const {error}=await supabase.auth.signInWithPassword({email,password});setMsg('authMessage',error?error.message:'登入成功。',!!error)}
+async function signUp(){const email=$('email').value.trim(),password=$('password').value;if(!email||password.length<8){setMsg('authMessage','請輸入有效 Email，密碼至少 8 個字元。',true);return}const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:location.href}});if(error){setMsg('authMessage',error.message,true);return}setMsg('authMessage',data.session?'帳號建立成功，已登入。':'註冊資料已送出！請到信箱點擊驗證連結，再返回網站登入。')}
+async function sendMagic(){const email=$('email').value.trim();if(!email){setMsg('authMessage','請先輸入 Email。',true);return}const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});setMsg('authMessage',error?error.message:'登入連結已寄出，請查看信箱。',!!error)}
+async function signOut(){await supabase.auth.signOut();currentSessionId=null;currentDraws=[];$('followupPanel').classList.add('hidden');setMsg('authMessage','已登出。')}
+$('shuffleBtn').onclick=startShuffle;$('resetBtn').onclick=startShuffle;$('revealBtn').onclick=revealCards;$('saveDrawBtn').onclick=saveDraw;$('copyPromptBtn').onclick=copyPrompt;$('saveReadingBtn').onclick=saveReading;$('refreshHistoryBtn').onclick=loadHistory;$('saveFollowupBtn').onclick=saveFollowup;$('signInBtn').onclick=signIn;$('signUpBtn').onclick=signUp;$('magicBtn').onclick=sendMagic;$('signOutBtn').onclick=signOut;
+handleAuth();
 </script>
-</body>
-</html>
+</body></html>
