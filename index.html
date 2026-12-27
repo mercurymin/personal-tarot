@@ -45,7 +45,7 @@
 // Supabase browser settings: Publishable key is designed for browser use when RLS is correctly configured.
 const SUPABASE_URL = 'https://fesciemhwsmskgdcknal.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_rvQLk7tf7xkAxBf94TBS6g_kGQvA4om';
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const majors=["愚者","魔術師","女祭司","皇后","皇帝","教皇","戀人","戰車","力量","隱者","命運之輪","正義","倒吊人","死神","節制","惡魔","高塔","星星","月亮","太陽","審判","世界"];
 const suits=["權杖","聖杯","寶劍","錢幣"],ranks=["王牌","二","三","四","五","六","七","八","九","十","侍者","騎士","皇后","國王"];
 const deck=[...majors.map((name,i)=>({code:`MA${String(i+1).padStart(2,'0')}`,name,group:"大阿爾克那",symbol:"✧"})),...suits.flatMap((suit,si)=>ranks.map((rank,i)=>({code:`${['W','C','S','P'][si]}${String(i+1).padStart(2,'0')}`,name:suit+"・"+rank,group:suit,symbol:["♣","♡","⚔","◇"][si]})))];
